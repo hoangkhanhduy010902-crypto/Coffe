@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Lý Cafe - Khánh Duy</title>
+    <style>
+        :root {
+            --primary-color: #5d4037;
+            --accent-color: #8d6e63;
+            --bg-color: #f4f1ea;
+            --white: #ffffff;
+            --text-color: #3e2723;
+        }
+
+        body { font-family: 'Segoe UI', Arial, sans-serif; margin: 0; background: var(--bg-color); color: var(--text-color); display: flex; flex-direction: column; min-height: 100vh; }
+
+        header { background: var(--primary-color); color: var(--white); padding: 1rem 0; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+        .header-container { max-width: 1100px; margin: auto; display: flex; justify-content: space-between; align-items: center; padding: 0 20px; flex-wrap: wrap; }
+        .logo { font-size: 1.5rem; font-weight: bold; }
+        
+        nav { display: flex; gap: 10px; flex-wrap: wrap; }
+        nav a { color: white; text-decoration: none; font-weight: 500; padding: 8px 12px; border-radius: 5px; transition: 0.3s; font-size: 0.9rem; }
+        nav a:hover, nav a.active { background: var(--accent-color); }
+
+        .main-content { max-width: 1100px; margin: 20px auto; padding: 20px; background: var(--white); flex: 1; width: 95%; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        .page { display: none; animation: fadeIn 0.4s; }
+        .page.active { display: block; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* MENU STYLE */
+        .menu-category { margin-top: 25px; border-left: 4px solid var(--primary-color); padding-left: 15px; }
+        .menu-category h3 { color: var(--primary-color); text-transform: uppercase; margin-bottom: 10px; }
+        .menu-item { display: flex; justify-content: space-between; padding: 10px; border-bottom: 1px dashed #ddd; align-items: center; }
+        .menu-item:hover { background: #fffcf5; }
+        .price { font-weight: bold; color: #b71c1c; }
+
+        /* FORM STYLE */
+        .admin-panel { background: #efebe9; padding: 15px; border-radius: 8px; margin-bottom: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+        input, select, button { padding: 10px; border: 1px solid #ccc; border-radius: 5px; }
+        button { background: var(--primary-color); color: white; border: none; cursor: pointer; font-weight: bold; }
+        button.btn-delete { background: #e57373; padding: 5px 10px; font-size: 12px; }
+
+        footer { background: #333; color: white; text-align: center; padding: 15px 0; margin-top: 30px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-container">
+        <div class="logo">☕ Cake Corner </div>
+        <nav id="mainNav">
+            <a href="#" onclick="showPage('home')" class="active">Trang Chủ</a>
+            <a href="#" onclick="showPage('cafe-menu')">Thực Đơn</a>
+            <a href="#" onclick="showPage('tasks')">Nhiệm Vụ</a>
+            <a href="#" onclick="showPage('recipes')">Công Thức</a>
+            <a href="#" onclick="showPage('attendance')">Chấm Công</a>
+        </nav>
+    </div>
+</header>
+
+<div class="main-content">
+    
+    <div id="home" class="page active">
+        <h2>Xin chào bạn.!</h2>
+        <p>Hôm nay là: <strong id="currentDate"></strong></p>
+        <div style="background: #fff3e0; padding: 20px; border-radius: 10px; border-left: 5px solid #ff9800;">
+            <h4>Thông báo nội bộ:</h4>
+            <p>Nhớ dọn dẹp khu vực làm việc sau mỗi ca làm việc.</p>
+        </div>
+    </div>
+
+    <div id="cafe-menu" class="page">
+        <h2>🍴 Quản Lý Thực Đơn</h2>
+        
+        <div class="admin-panel">
+            <input type="text" id="mName" placeholder="Tên món (VD: Cafe Muối)">
+            <input type="text" id="mPrice" placeholder="Giá (VD: 25.000)">
+            <select id="mCat">
+                <option value="Cà Phê">Cà Phê</option>
+                <option value="Trà Trái Cây">Trà Trái Cây</option>
+                <option value="Yaourt">Yaourt</option>
+                <option value="Món Ăn Nhẹ">Món Ăn Nhẹ</option>
+            </select>
+            <button onclick="addMenuItem()">+ Thêm Vào Menu</button>
+        </div>
+
+        <div id="displayMenu">
+            </div>
+    </div>
+
+    <div id="tasks" class="page">
+        <h2>📋 Phân Công Công Việc</h2>
+        <div class="admin-panel">
+            <input type="text" id="taskInput" placeholder="Việc cần làm...">
+            <input type="text" id="taskStaff" placeholder="Tên nhân viên...">
+            <button onclick="addTask()">Giao Việc</button>
+        </div>
+        <div id="taskList"></div>
+    </div>
+
+    <div id="recipes" class="page">
+        <h2>📖 Bí Kíp Pha Chế</h2>
+        <button onclick="document.getElementById('recipeForm').style.display='block'">+ Soạn công thức mới</button>
+        <div id="recipeForm" style="display:none; background:#f9f9f9; padding:15px; margin:15px 0; border-radius:8px; border: 1px solid #ddd;">
+            <input type="text" id="rName" placeholder="Tên món" style="width:100%"><br>
+            <textarea id="rDetail" placeholder="Thành phần và cách làm..." style="width:100%; height:100px; margin-top:10px;"></textarea><br>
+            <button onclick="saveRecipe()">Lưu Công Thức</button>
+        </div>
+        <div id="recipeGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 15px; margin-top:20px;"></div>
+    </div>
+
+    <div id="attendance" class="page">
+        <h2>⏰ Chấm Công</h2>
+        <div style="text-align:center; padding:20px; background:#efebe9; border-radius:10px;">
+            <h1 id="clock">00:00:00</h1>
+            <input type="text" id="staffAttendance" placeholder="Nhập tên bạn...">
+            <button onclick="logTime('Vào ca')" style="background:#4caf50;">Check-in</button>
+            <button onclick="logTime('Tan ca')" style="background:#f44336;">Check-out</button>
+        </div>
+        <table id="attendanceTable">
+            <thead>
+                <tr><th>Ngày</th><th>Tên</th><th>Hành động</th><th>Giờ</th></tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+</div>
+
+<footer>
+    <p>Hệ thống quản lý cafe nội bộ - Thiết kế bởi <strong>Khánh Duy</strong> © 2026</p>
+</footer>
+
+<script>
+    // --- ĐIỀU HƯỚNG ---
+    function showPage(pageId) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
+        document.getElementById(pageId).classList.add('active');
+        event.currentTarget.classList.add('active');
+    }
+
+    // --- ĐỒNG HỒ ---
+    function updateTime() {
+        const now = new Date();
+        if(document.getElementById('clock')) document.getElementById('clock').innerText = now.toLocaleTimeString('vi-VN');
+        document.getElementById('currentDate').innerText = now.toLocaleDateString('vi-VN');
+    }
+    setInterval(updateTime, 1000);
+    updateTime();
+
+    // --- QUẢN LÝ THỰC ĐƠN (MENU) ---
+    function addMenuItem() {
+        const name = document.getElementById('mName').value;
+        const price = document.getElementById('mPrice').value;
+        const cat = document.getElementById('mCat').value;
+        if(!name || !price) return;
+
+        const menu = JSON.parse(localStorage.getItem('kd_menu') || '[]');
+        menu.push({id: Date.now(), name, price, cat});
+        localStorage.setItem('kd_menu', JSON.stringify(menu));
+        
+        document.getElementById('mName').value = '';
+        document.getElementById('mPrice').value = '';
+        renderMenu();
+    }
+
+    function renderMenu() {
+        const menu = JSON.parse(localStorage.getItem('kd_menu') || '[]');
+        const display = document.getElementById('displayMenu');
+        display.innerHTML = '';
+
+        const categories = [...new Set(menu.map(item => item.cat))];
+
+        categories.forEach(cat => {
+            let catHtml = `<div class="menu-category"><h3>${cat}</h3>`;
+            const items = menu.filter(i => i.cat === cat);
+            items.forEach(i => {
+                catHtml += `
+                    <div class="menu-item">
+                        <span>${i.name}</span>
+                        <div>
+                            <span class="price">${i.price}đ</span>
+                            <button class="btn-delete" onclick="deleteItem('kd_menu', ${i.id}, renderMenu)">x</button>
+                        </div>
+                    </div>`;
+            });
+            catHtml += `</div>`;
+            display.innerHTML += catHtml;
+        });
+    }
+
+    // --- QUẢN LÝ NHIỆM VỤ ---
+    function addTask() {
+        const content = document.getElementById('taskInput').value;
+        const staff = document.getElementById('taskStaff').value;
+        if(!content) return;
+        const tasks = JSON.parse(localStorage.getItem('kd_tasks') || '[]');
+        tasks.push({id: Date.now(), content, staff, done: false});
+        localStorage.setItem('kd_tasks', JSON.stringify(tasks));
+        renderTasks();
+        document.getElementById('taskInput').value = '';
+    }
+
+    function renderTasks() {
+        const tasks = JSON.parse(localStorage.getItem('kd_tasks') || '[]');
+        document.getElementById('taskList').innerHTML = tasks.map(t => `
+            <div class="task-item ${t.done ? 'completed' : ''}">
+                <span><input type="checkbox" ${t.done?'checked':''} onchange="toggleTask(${t.id})"> 
+                <b>${t.staff}:</b> ${t.content}</span>
+                <button onclick="deleteItem('kd_tasks', ${t.id}, renderTasks)" style="background:none; color:red; border:none; cursor:pointer;">Xóa</button>
+            </div>
+        `).join('');
+    }
+    function toggleTask(id) {
+        let tasks = JSON.parse(localStorage.getItem('kd_tasks'));
+        tasks = tasks.map(t => t.id === id ? {...t, done: !t.done} : t);
+        localStorage.setItem('kd_tasks', JSON.stringify(tasks));
+        renderTasks();
+    }
+
+    // --- QUẢN LÝ CÔNG THỨC ---
+    function saveRecipe() {
+        const name = document.getElementById('rName').value;
+        const detail = document.getElementById('rDetail').value;
+        if(!name) return;
+        const recipes = JSON.parse(localStorage.getItem('kd_recipes') || '[]');
+        recipes.push({id: Date.now(), name, detail});
+        localStorage.setItem('kd_recipes', JSON.stringify(recipes));
+        renderRecipes();
+        document.getElementById('recipeForm').style.display='none';
+    }
+
+    function renderRecipes() {
+        const recipes = JSON.parse(localStorage.getItem('kd_recipes') || '[]');
+        document.getElementById('recipeGrid').innerHTML = recipes.map(r => `
+            <div style="border: 1px solid #ddd; padding: 15px; border-radius: 8px; background: #fffaf0;">
+                <h4 style="margin:0; color:var(--primary-color);">${r.name}</h4>
+                <p style="white-space: pre-wrap; font-size:14px; color:#555;">${r.detail}</p>
+                <button onclick="deleteItem('kd_recipes', ${r.id}, renderRecipes)" style="background:#eee; color:#333; font-size:10px;">Xóa công thức</button>
+            </div>
+        `).join('');
+    }
+
+    // --- CHẤM CÔNG ---
+    function logTime(type) {
+        const name = document.getElementById('staffAttendance').value;
+        if(!name) return;
+        const logs = JSON.parse(localStorage.getItem('kd_logs') || '[]');
+        const now = new Date();
+        logs.unshift({id: Date.now(), date: now.toLocaleDateString('vi-VN'), name, type, time: now.toLocaleTimeString('vi-VN')});
+        localStorage.setItem('kd_logs', JSON.stringify(logs));
+        renderLogs();
+    }
+
+    function renderLogs() {
+        const logs = JSON.parse(localStorage.getItem('kd_logs') || '[]');
+        document.querySelector('#attendanceTable tbody').innerHTML = logs.map(l => `
+            <tr><td>${l.date}</td><td><b>${l.name}</b></td><td>${l.type}</td><td>${l.time}</td></tr>
+        `).join('');
+    }
+
+    // HÀM XÓA CHUNG
+    function deleteItem(key, id, callback) {
+        if(confirm("Bạn có chắc chắn muốn xóa?")) {
+            let items = JSON.parse(localStorage.getItem(key));
+            items = items.filter(i => i.id !== id);
+            localStorage.setItem(key, JSON.stringify(items));
+            callback();
+        }
+    }
+
+    // CHẠY BAN ĐẦU
+    renderMenu();
+    renderTasks();
+    renderRecipes();
+    renderLogs();
+</script>
+
+</body>
+</html>
